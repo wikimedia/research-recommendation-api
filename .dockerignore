@@ -1,0 +1,9 @@
+# Allowlist: only files needed to build, run and test the service
+*
+!pyproject.toml
+!uv.lock
+!gunicorn.conf.py
+!logging.yaml
+!tox.ini
+!recommendation/
+**/__pycache__
