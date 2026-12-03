@@ -55,13 +55,17 @@ https://api.wikimedia.org/service/lw/recommendation/api/v1/translation?source=en
 
 ## Running the API
 
-Make sure you are using at least Python 3.10
-
-Inside a virtualenv and in the root directory of the repo
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then in the root directory of the repo
 
 ```bash
-pip install -e .
-gunicorn
+uv sync
+uv run gunicorn
+```
+
+For development, with auto-reload:
+
+```bash
+uv run uvicorn recommendation.main:app --reload --port 8080
 ```
 
 Then navigate here to see openapi spec: http://localhost:8080/docs
@@ -82,7 +86,13 @@ Build the image first.
 Then run:
 
 ```bash
-docker run recommendation-api:latest
+docker run -p 8080:8080 recommendation-api:latest
+```
+
+## Testing
+
+```bash
+uv run tox
 ```
 
 ## Testing using Docker
@@ -104,7 +114,7 @@ docker run recommendation-api-test:latest
 To run load testing using Locust, run
 
 ```bash
-locust -f recommendation/test/locustfile.py
+uv run locust -f recommendation/test/locustfile.py
 ```
 
 Then navigate to <http://localhost:8089/> to run the tests. Provide number of users and API host to test.

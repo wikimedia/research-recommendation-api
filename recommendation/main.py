@@ -144,5 +144,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> Plain
 def start():
     import uvicorn
 
-    """Launched with `poetry run start` at root level"""
+    """Development server with auto-reload.
+    Equivalent to `uv run uvicorn recommendation.main:app --host 0.0.0.0 --port 8000 --reload`"""
     uvicorn.run("recommendation.main:app", host="0.0.0.0", port=8000, reload=True)

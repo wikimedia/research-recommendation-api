@@ -1,4 +1,4 @@
-# syntax=docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v1.8.0
+# syntax=docker-registry.wikimedia.org/repos/releng/blubber/buildkit:v1.10.0
 version: v4
 base: docker-registry.wikimedia.org/python3-build-trixie
 # Should allow internet access and write access on file system
@@ -12,15 +12,15 @@ variants:
     builders:
       - python:
           version: python3
-          poetry:
-            version: ==1.8.2
+          uv:
+            version: ==0.13.12
           tox-version: 4.24.2
-          requirements: [pyproject.toml, poetry.lock]
+          requirements: [pyproject.toml, uv.lock]
     copies: [local]
 
   production:
     includes: [build]
-    entrypoint: [./entrypoint.sh]
+    entrypoint: [gunicorn]
   test:
     includes: [build]
-    entrypoint: [poetry, run, tox]
+    entrypoint: [tox]
