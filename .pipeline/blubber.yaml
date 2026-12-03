@@ -14,7 +14,7 @@ variants:
           version: python3
           uv:
             version: ==0.13.12
-          tox-version: 4.24.2
+          tox-version: 4.67.19
           requirements: [pyproject.toml, uv.lock]
     copies: [local]
 
