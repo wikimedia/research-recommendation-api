@@ -6,7 +6,7 @@ bind = "0.0.0.0:8080"
 workers = os.getenv("GUNICORN_WORKERS", 4)
 accesslog = "/tmp/recommendation.access.log"
 wsgi_app = "recommendation.main:app"
-worker_class = "uvicorn.workers.UvicornWorker"
+worker_class = "uvicorn_worker.UvicornWorker"
 
 with open("logging.yaml", "rt") as f:
     log_config = yaml.safe_load(f.read())
