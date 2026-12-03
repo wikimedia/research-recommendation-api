@@ -3,6 +3,7 @@ from httpx import ASGITransport, AsyncClient
 
 from recommendation.cache import get_sitematrix_cache
 from recommendation.main import app
+from recommendation.utils.configuration import configuration
 
 
 @pytest.fixture(scope="session")
@@ -45,7 +46,7 @@ def setup_test_language_codes():
 @pytest.fixture(scope="session")
 async def client(setup_test_language_codes):
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url=f"http://test{app.root_path}") as client:
+    async with AsyncClient(transport=transport, base_url=f"http://test{configuration.API_PREFIX}") as client:
         yield client
 
 

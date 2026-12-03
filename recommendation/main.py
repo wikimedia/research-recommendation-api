@@ -15,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from recommendation.api.translation.translation import router as translation_api_router
 from recommendation.utils.cache_updater import (
@@ -77,12 +78,32 @@ async def lifespan(app: FastAPI):
         yield  # Ensure the app doesn't crash due to unhandled exceptions
 
 
+class RootPathMiddleware:
+    """
+    Set the ASGI root_path to the API prefix.
+
+    Requests reach the app with the prefix still in the path. Starlette strips
+    root_path from the path before routing when present, so routes answer both
+    with and without the prefix, and the docs page finds openapi.json under it.
+    This replaces FastAPI's deprecated root_path parameter. The server-level
+    root path it recommends instead assumes a proxy has already stripped the
+    prefix, which is not the case here.
+    """
+
+    def __init__(self, app: ASGIApp, root_path: str) -> None:
+        self.app = app
+        self.root_path = root_path
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        scope["root_path"] = self.root_path
+        await self.app(scope, receive, send)
+
+
 app = FastAPI(
     title=configuration.PROJECT_NAME,
     lifespan=lifespan,
     debug=configuration.DEBUG,
     version=configuration.PROJECT_VERSION,
-    root_path=configuration.API_PREFIX,
     servers=[
         {"url": "https://recommend.wmcloud.org/", "description": "Staging environment"},
         {"url": "https://api.wikimedia.org", "description": "Production environment"},
@@ -101,6 +122,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
+app.add_middleware(RootPathMiddleware, root_path=configuration.API_PREFIX)
 
 
 @app.get("/")
